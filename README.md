@@ -25,7 +25,7 @@ Once the plugin is published, open **Settings → Community plugins → Browse**
 
 ### Manual installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub release](https://github.com/zuojinxin/obsidian-folder-hush/releases/latest).
 2. Create a folder named `folder-hush` inside your vault's `.obsidian/plugins/` directory.
 3. Copy the three files into that folder.
 4. Reload Obsidian and enable **Folder Hush** in **Settings → Community plugins**.
