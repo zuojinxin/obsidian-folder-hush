@@ -395,14 +395,28 @@ button.ff-btn-soft:hover {
 }
 
 /* ---------- 设置页：分区 ---------- */
-/* 插件名用页面标题字号，和下面的分区标题拉开一级；去掉主题给 h2 的横向内边距 */
-.ff-settings > h2 {
+/* 插件名用页面标题字号，和下面的分区标题拉开一级；标题用 Obsidian 的 Setting.setHeading() */
+.ff-settings > .ff-settings-title {
 	margin: 0 0 6px;
 	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.ff-settings > .ff-settings-title .setting-item-info {
+	padding: 0;
+}
+
+.ff-settings > .ff-settings-title .setting-item-name {
 	font-size: calc(var(--font-ui-medium) + 2px);
 	font-weight: 600;
 	line-height: 1.35;
 	color: var(--text-normal);
+}
+
+.ff-settings > .ff-settings-title .setting-item-description,
+.ff-settings > .ff-settings-title .setting-item-control {
+	display: none;
 }
 
 .ff-settings-intro {

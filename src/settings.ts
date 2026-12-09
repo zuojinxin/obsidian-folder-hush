@@ -16,7 +16,10 @@ export class FolderFocusSettingTab extends PluginSettingTab {
 		containerEl.empty();
 		containerEl.addClass("ff-settings");
 
-		containerEl.createEl("h2", { text: `${this.ff.manifest.name} · 目录轻隐` });
+		new Setting(containerEl)
+			.setName(`${this.ff.manifest.name} · 目录轻隐`)
+			.setHeading()
+			.settingEl.addClass("ff-settings-title");
 		containerEl.createEl("p", {
 			cls: "ff-settings-intro setting-item-description",
 			text: "把不常看的文件和文件夹从文件列表隐藏；只影响显示，搜索和链接照常。",

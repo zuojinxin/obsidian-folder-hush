@@ -1,7 +1,7 @@
 import esbuild from "esbuild";
 import process from "process";
 import fs from "fs";
-import builtins from "builtin-modules";
+import { builtinModules } from "node:module";
 
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
 const banner = `/*
@@ -29,7 +29,7 @@ const ctx = await esbuild.context({
     "@lezer/common",
     "@lezer/highlight",
     "@lezer/lr",
-    ...builtins,
+    ...builtinModules,
   ],
   format: "cjs",
   target: "es2018",

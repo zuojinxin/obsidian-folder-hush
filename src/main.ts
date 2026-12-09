@@ -1,12 +1,10 @@
 import {
-	App,
 	Menu,
 	Notice,
 	Plugin,
 	TAbstractFile,
 	TFile,
 	TFolder,
-	WorkspaceLeaf,
 } from "obsidian";
 import {
 	DEFAULT_SETTINGS,
@@ -20,6 +18,14 @@ import { Decision, Engine, parentPath } from "./engine";
 import { isUnder, normalizePath } from "./match";
 import { FolderFocusSettingTab } from "./settings";
 import { InventoryModal } from "./inventory";
+
+type AppWithSettings = {
+	setting?: {
+		activeTab?: unknown;
+		open?: () => void;
+		openTabById?: (id: string) => void;
+	};
+};
 
 export default class FolderFocusPlugin extends Plugin {
 	settings: FolderFocusSettings;
@@ -85,7 +91,7 @@ export default class FolderFocusPlugin extends Plugin {
 		document
 			.querySelectorAll<HTMLElement>(".ff-pinned")
 			.forEach((el) => el.classList.remove("ff-pinned"));
-		document.querySelectorAll(".ff-badge").forEach((el) => el.remove());
+		activeDocument.querySelectorAll(".ff-badge").forEach((el) => el.remove());
 	}
 
 	/* ------------------------------ 设置 ------------------------------ */
@@ -125,7 +131,7 @@ export default class FolderFocusPlugin extends Plugin {
 
 	/** 规则在别处（右键 / 清单）被改动时，若设置页正开着，刷新它的规则列表 */
 	private refreshOpenSettings() {
-		const setting = (this.app as unknown as { setting?: any }).setting;
+		const setting = (this.app as unknown as AppWithSettings).setting;
 		if (setting?.activeTab === this.settingsTab) this.settingsTab.renderRules();
 	}
 
@@ -266,7 +272,7 @@ export default class FolderFocusPlugin extends Plugin {
 				}
 				if (!count) return;
 
-				const badge = document.createElement("span");
+				const badge = activeDocument.createElement("span");
 				badge.className = "ff-badge";
 				badge.setText("⋯" + count);
 				badge.setAttribute(
@@ -380,7 +386,7 @@ export default class FolderFocusPlugin extends Plugin {
 	}
 
 	openSettings() {
-		const setting = (this.app as unknown as { setting?: any }).setting;
+		const setting = (this.app as unknown as AppWithSettings).setting;
 		setting?.open?.();
 		setting?.openTabById?.(this.manifest.id);
 	}
