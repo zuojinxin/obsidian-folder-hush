@@ -1,0 +1,47 @@
+import esbuild from "esbuild";
+import process from "process";
+import fs from "fs";
+import builtins from "builtin-modules";
+
+const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+const banner = `/*
+${manifest.id} v${manifest.version}
+Hide noise from the file explorer. Display-only: never touches your files.
+*/`;
+
+const prod = process.argv[2] === "production";
+
+const ctx = await esbuild.context({
+  banner: { js: banner },
+  entryPoints: ["src/main.ts"],
+  bundle: true,
+  external: [
+    "obsidian",
+    "electron",
+    "@codemirror/autocomplete",
+    "@codemirror/collab",
+    "@codemirror/commands",
+    "@codemirror/language",
+    "@codemirror/lint",
+    "@codemirror/search",
+    "@codemirror/state",
+    "@codemirror/view",
+    "@lezer/common",
+    "@lezer/highlight",
+    "@lezer/lr",
+    ...builtins,
+  ],
+  format: "cjs",
+  target: "es2018",
+  logLevel: "info",
+  sourcemap: prod ? false : "inline",
+  treeShaking: true,
+  outfile: "main.js",
+});
+
+if (prod) {
+  await ctx.rebuild();
+  process.exit(0);
+} else {
+  await ctx.watch();
+}

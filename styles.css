@@ -1,0 +1,1141 @@
+/* 唯一真正"隐藏"的一行 */
+.ff-hidden {
+	display: none !important;
+}
+
+/* 目录名后的徽标 */
+.ff-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 15px;
+	padding: 0 5px;
+	margin-left: 5px;
+	border-radius: 8px;
+	font-size: 10px;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-accent);
+	background: var(--background-modifier-hover);
+	border: 1px solid var(--background-modifier-border);
+	opacity: 0.85;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+.ff-badge:hover {
+	opacity: 1;
+	border-color: var(--interactive-accent);
+}
+
+/* 状态栏 */
+.ff-status {
+	cursor: pointer;
+}
+
+.ff-status:hover {
+	color: var(--text-accent);
+}
+
+.ff-status-off {
+	opacity: 0.5;
+}
+
+/* 隐藏清单 */
+.modal.ff-inv-modal {
+	width: min(680px, 92vw);
+}
+
+.ff-inv-tabs {
+	display: flex;
+	gap: 2px;
+	margin: -4px 0 10px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+button.ff-inv-tab {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: 13px;
+	padding: 6px 12px;
+	border-radius: 6px 6px 0 0;
+	cursor: pointer;
+}
+
+button.ff-inv-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+button.ff-inv-tab.is-active {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+	box-shadow: inset 0 -2px 0 var(--interactive-accent);
+}
+
+.ff-inv-view.is-hidden,
+.ff-inv-footer.is-hidden {
+	display: none;
+}
+
+.ff-inv-rules-view {
+	margin: 0 -8px;
+	padding: 0 8px;
+}
+
+.ff-inv-rules-view .ff-rules {
+	max-height: min(42vh, 360px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	margin: 2px -6px 0;
+	padding: 0 6px 4px;
+}
+
+.ff-inv-foot-hint {
+	margin-left: auto;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.ff-inventory .ff-inv-summary {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	margin: -4px 0 8px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.ff-inv-num {
+	color: var(--text-normal);
+	font-weight: 600;
+	font-size: 15px;
+}
+
+.ff-inv-num.is-live {
+	color: var(--interactive-accent);
+}
+
+.ff-inv-dot {
+	opacity: 0.5;
+}
+
+.ff-inv-scope {
+	font-family: var(--font-monospace);
+	font-size: 11px;
+}
+
+.ff-inv-tree {
+	max-height: min(54vh, 460px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	margin: 2px -6px 12px;
+	padding: 6px;
+	border-radius: 8px;
+	background: var(--background-primary-alt, var(--background-secondary));
+}
+
+.ff-inv-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.ff-inv-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ff-inv-row.is-pinned {
+	background: var(--background-modifier-hover);
+}
+
+.ff-inv-row.is-group .ff-inv-name {
+	color: var(--text-muted);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.ff-inv-row.is-group .ff-inv-icon {
+	opacity: 0.55;
+}
+
+.ff-inv-twisty {
+	width: 16px;
+	height: 16px;
+	flex: 0 0 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.ff-inv-twisty svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ff-inv-icon {
+	display: flex;
+	align-items: center;
+	color: var(--text-muted);
+}
+
+.ff-inv-row.is-inherited .ff-inv-name {
+	color: var(--text-muted);
+}
+
+.ff-inv-row.is-inherited .ff-inv-icon {
+	opacity: 0.5;
+}
+
+.ff-inv-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ff-inv-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13px;
+	color: var(--text-normal);
+}
+
+.ff-inv-badges {
+	display: flex;
+	gap: 5px;
+	flex: 0 0 auto;
+}
+
+.ff-chip {
+	font-size: 11px;
+	line-height: 16px;
+	padding: 0 7px;
+	border-radius: 9px;
+	border: 1px solid transparent;
+	color: var(--text-muted);
+	background: var(--background-modifier-border);
+}
+
+.ff-chip.is-live {
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+
+.ff-chip.is-warn {
+	color: var(--text-warning);
+	border-color: var(--text-warning);
+	background: transparent;
+}
+
+.ff-inv-actions {
+	display: flex;
+	gap: 2px;
+	flex: 0 0 auto;
+	opacity: 0.65;
+	transition: opacity 0.12s ease;
+}
+
+.ff-inv-row:hover .ff-inv-actions,
+.ff-inv-row:focus-within .ff-inv-actions {
+	opacity: 1;
+}
+
+button.ff-btn-ghost {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	height: auto;
+	color: var(--text-muted);
+	font-size: 12px;
+	padding: 2px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+button.ff-btn-ghost:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+button.ff-btn-soft {
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: none;
+	color: var(--text-normal);
+	font-size: 12px;
+	padding: 4px 10px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+button.ff-btn-soft:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ff-inv-kids {
+	margin-left: 15px;
+	padding-left: 9px;
+	border-left: 1px dashed var(--background-modifier-border);
+}
+
+.ff-inv-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding: 36px 0 40px;
+	color: var(--text-faint);
+}
+
+.ff-inv-empty-icon svg {
+	width: 26px;
+	height: 26px;
+}
+
+.ff-inv-empty-text {
+	font-size: 13px;
+}
+
+.ff-inv-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	border-top: 1px solid var(--background-modifier-border);
+	padding-top: 12px;
+}
+
+.ff-inv-footer-left {
+	display: flex;
+	gap: 4px;
+}
+
+/* 设置页 */
+.ff-rule-pattern {
+	font-family: var(--font-monospace);
+	font-size: 12px;
+}
+
+.ff-rule-off {
+	opacity: 0.45;
+}
+
+.ff-rule-count {
+	margin-left: 8px;
+	color: var(--text-muted);
+	font-size: 11px;
+}
+
+.ff-wide {
+	width: 100%;
+}
+
+.ff-preview {
+	margin: 10px 0 4px;
+	padding: 8px 10px;
+	border-left: 2px solid var(--interactive-accent);
+	background: var(--background-secondary);
+	border-radius: 0 6px 6px 0;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.ff-preview.ff-invalid {
+	border-left-color: var(--text-error);
+	color: var(--text-error);
+}
+
+/* 本该被隐藏、因「临时显示」而可见：半透明 + 左侧虚线，但不拦点击 */
+.ff-pinned > .nav-file-title,
+.ff-pinned > .nav-folder-title {
+	position: relative;
+	opacity: 0.6;
+}
+
+.ff-pinned > .nav-file-title::before,
+.ff-pinned > .nav-folder-title::before {
+	content: "";
+	position: absolute;
+	left: 1px;
+	top: 4px;
+	bottom: 4px;
+	width: 2px;
+	border-radius: 2px;
+	background: repeating-linear-gradient(
+		to bottom,
+		var(--text-faint) 0 3px,
+		transparent 3px 6px
+	);
+	opacity: 0.9;
+	pointer-events: none;
+}
+
+/* 清单里的「临时显示中」标签 */
+.ff-inv-tag {
+	display: inline-block;
+	margin-top: 3px;
+	padding: 0 6px;
+	border-radius: 4px;
+	font-size: 10px;
+	line-height: 16px;
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+	opacity: 0.85;
+}
+
+/* ---------- 设置页：分区 ---------- */
+/* 插件名用页面标题字号，和下面的分区标题拉开一级；去掉主题给 h2 的横向内边距 */
+.ff-settings > h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: calc(var(--font-ui-medium) + 2px);
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--text-normal);
+}
+
+.ff-settings-intro {
+	margin: 0 0 18px;
+	padding: 0;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	line-height: 1.55;
+}
+
+/* 常规设置：一个分组框把同类项包在一起，字号沿用原生设置 */
+.ff-section-general > .ff-section-head {
+	margin-bottom: 10px;
+}
+
+.ff-section-general .ff-group-body {
+	padding: 0 18px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	overflow: hidden;
+}
+
+/* 规则区使用同一个分组面板，标题留在框外 */
+.ff-rules-section > .ff-section-head {
+	position: relative;
+	cursor: pointer;
+}
+
+/* 折叠箭头放在左侧留白里，让「规则」和「常规」左对齐 */
+.ff-rules-section > .ff-section-head .ff-group-twisty {
+	position: absolute;
+	left: -18px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.ff-rules-section .ff-group-body {
+	padding: 6px 18px 10px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	overflow: hidden;
+}
+
+.ff-rules-body .ff-add {
+	margin: 2px 0 8px;
+	padding: 8px 0 8px;
+	border: 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	background: transparent;
+}
+
+.ff-rules-body .ff-rule-bar {
+	margin-top: 8px;
+}
+
+.ff-rules-body .ff-rules {
+	margin-top: 2px;
+}
+
+.ff-rules-body.is-collapsed {
+	display: none;
+}
+
+/* 规则行在分组框内用分隔线，不再做成一张张小卡片 */
+.ff-rules-body .ff-row {
+	border-radius: 0;
+}
+
+.ff-rules-body .ff-row + .ff-row {
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.ff-section-general .ff-group-body .setting-item {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 0;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.ff-section-general .ff-group-body .setting-item + .setting-item {
+	margin-top: 0;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.ff-section-general .setting-item-info {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ff-section-general .setting-item-name {
+	font-size: var(--font-ui-small);
+	font-weight: 500;
+	line-height: 1.35;
+	color: var(--text-normal);
+}
+
+.ff-section-general .setting-item-description {
+	margin-top: 3px;
+	font-size: var(--font-ui-smaller);
+	font-weight: 400;
+	line-height: 1.45;
+	color: var(--text-muted);
+}
+
+.ff-section-general .setting-item-control {
+	flex: 0 0 auto;
+	padding-left: 8px;
+}
+
+.ff-section + .ff-section {
+	margin-top: 26px;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.ff-section-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 0 0 4px;
+}
+
+.ff-section-head .ff-sec-title {
+	font-size: var(--font-ui-medium);
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.ff-section-head .ff-sec-count {
+	margin-left: auto;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+/* ---------- 设置页：规则列表 ---------- */
+.ff-settings .ff-rules {
+	margin: 8px 0 6px;
+}
+
+.ff-sec-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-bottom: 8px;
+}
+
+.ff-sec-title {
+	font-size: var(--font-ui-medium);
+	font-weight: 600;
+}
+
+.ff-sec-count {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.ff-empty {
+	padding: 8px 2px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	line-height: 1.6;
+}
+
+/* 规则行：默认一行；类型/范围/命中清单收进展开区 */
+.ff-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: 12px 14px 14px auto minmax(0, 1fr) auto auto 16px 16px;
+	align-items: center;
+	column-gap: 8px;
+	padding: 6px 10px;
+	border-radius: 8px;
+}
+
+.ff-row:hover,
+.ff-row.is-expanded {
+	background: var(--background-modifier-hover);
+}
+
+.ff-row.is-off {
+	opacity: 0.5;
+}
+
+/* 让行首控件直接参与 .ff-row 的栅格，展开区才能和路径严格对齐 */
+.ff-row-top {
+	display: contents;
+}
+
+.ff-row-chev {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-faint);
+	cursor: pointer;
+	opacity: 0.75;
+}
+
+.ff-row-chev:hover {
+	color: var(--text-normal);
+	opacity: 1;
+}
+
+.ff-row-chev svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ff-row-name {
+	display: block;
+	min-width: 0;
+	font-family: var(--font-monospace);
+	font-size: 12.5px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	word-break: normal;
+}
+
+/* 整行可点开；文字区给出手型提示，展开区保持普通光标 */
+.ff-row-name,
+.ff-row-idx,
+.ff-pill {
+	cursor: pointer;
+}
+
+.ff-row-detail,
+.ff-row-detail * {
+	cursor: default;
+}
+
+.ff-pill {
+	font-size: 10.5px;
+	line-height: 17px;
+	padding: 0 6px;
+	border-radius: 4px;
+	border: 1px solid transparent;
+	white-space: nowrap;
+	color: var(--text-muted);
+	background: var(--background-modifier-border);
+}
+
+.ff-row-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	color: var(--text-muted);
+	cursor: pointer;
+	opacity: 0;
+}
+
+.ff-row:hover .ff-row-icon {
+	opacity: 0.6;
+}
+
+.ff-row-icon:hover {
+	opacity: 1;
+	color: var(--text-normal);
+}
+
+.ff-row-warn,
+.ff-row:hover .ff-row-warn {
+	opacity: 0.85;
+	color: var(--text-warning);
+	cursor: help;
+}
+
+.ff-row-warn:hover {
+	opacity: 1;
+	color: var(--text-warning);
+}
+
+.ff-row-del:hover {
+	color: var(--text-error);
+}
+
+.ff-row-detail {
+	grid-column: 5 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px;
+	margin-top: 5px;
+}
+
+.ff-row-editing {
+	display: block;
+}
+
+.ff-row-editing .ff-edit-line {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 8px;
+}
+
+.ff-edit-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.ff-edit-scope {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.ff-edit-btns {
+	display: flex;
+	gap: 6px;
+	flex: 0 0 auto;
+	margin-left: auto;
+}
+
+/* ---------- 新增规则（卡片式，放在列表上方） ---------- */
+.ff-add {
+	margin: 6px 0 14px;
+	padding: 12px 12px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	background: var(--background-primary-alt, var(--background-secondary));
+}
+
+.ff-add.is-collapsed,
+.ff-rule-bar.is-collapsed {
+	display: none;
+}
+
+.ff-add-title {
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 8px;
+	color: var(--text-muted);
+}
+
+.ff-add-hint {
+	margin-left: 8px;
+	font-weight: 400;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.ff-add-line {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 8px;
+}
+
+.ff-add-input {
+	flex: 1 1 180px;
+	min-width: 120px;
+}
+
+.ff-add-btn {
+	flex-shrink: 0;
+	margin-left: auto;
+}
+
+.ff-add-preview {
+	font-size: var(--font-ui-smaller);
+	line-height: 1.5;
+	color: var(--text-muted);
+	min-height: 18px;
+}
+
+.ff-add-preview.is-error .ff-preview-msg {
+	color: var(--text-error);
+}
+
+/* 实时命中的文件 / 文件夹清单 */
+.ff-preview-head {
+	display: flex;
+	align-items: baseline;
+	margin: 2px 0 6px;
+	color: var(--text-muted);
+}
+
+.ff-preview-sub {
+	color: var(--text-faint);
+}
+
+.ff-preview-list {
+	max-height: 152px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-primary);
+}
+
+.ff-preview-item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 8px;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.ff-preview-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ff-preview-icon {
+	display: flex;
+	flex: 0 0 auto;
+	color: var(--text-faint);
+}
+
+.ff-preview-icon svg {
+	width: 13px;
+	height: 13px;
+}
+
+.ff-preview-path {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+.ff-preview-item.is-same .ff-preview-path {
+	color: var(--text-faint);
+}
+
+.ff-preview-state {
+	flex: 0 0 auto;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.ff-preview-state.is-hide,
+.ff-preview-state.is-show {
+	color: var(--text-muted);
+	font-weight: 500;
+}
+
+.ff-preview-more {
+	padding: 4px 8px;
+	font-size: 11px;
+	color: var(--text-faint);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.ff-add-preview.is-error {
+	color: var(--text-error);
+}
+
+/* ---------- 搜索框 / 小图标按钮 ---------- */
+.ff-search {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ff-search-icon {
+	position: absolute;
+	left: 9px;
+	display: flex;
+	color: var(--text-faint);
+	pointer-events: none;
+}
+
+.ff-search-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ff-search input,
+.ff-search input[type="search"] {
+	width: 100%;
+	height: 30px;
+	padding-left: 28px;
+	font-size: 13px;
+	border-radius: 6px;
+}
+
+button.ff-icon-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 5px;
+	border-radius: 5px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+button.ff-icon-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+button.ff-icon-btn svg {
+	width: 15px;
+	height: 15px;
+}
+
+.ff-inv-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.ff-inv-bar-btns {
+	display: flex;
+	gap: 2px;
+	flex: 0 0 auto;
+}
+
+/* ---------- 规则的搜索栏与分组 ---------- */
+.ff-rule-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 6px;
+}
+
+.ff-rule-group {
+	margin-bottom: 4px;
+}
+
+.ff-group-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.ff-group-head:hover {
+	background: var(--background-modifier-hover);
+}
+
+.ff-group-twisty {
+	display: flex;
+	width: 16px;
+	color: var(--text-faint);
+}
+
+.ff-group-twisty svg {
+	width: 14px;
+	height: 14px;
+}
+
+.ff-group-head .ff-sec-count {
+	margin-left: auto;
+}
+
+/* 命中数：展开命中清单的第二个入口，视觉上不抢动作 */
+.ff-row-hit {
+	color: var(--text-faint);
+	font-size: 11px;
+	white-space: nowrap;
+	padding: 0 2px;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.ff-row-hit:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.ff-rule-matches {
+	grid-column: 5 / -1;
+	margin: 6px 0 2px;
+	max-height: 190px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-primary);
+}
+
+.ff-rule-matches .ff-preview-item {
+	padding: 3px 8px;
+}
+
+.ff-preview-state.is-off {
+	color: var(--text-faint);
+}
+
+/* ---------- 规则列表：优先级序号 + 拖动排序 ---------- */
+.ff-rules-head {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--background-primary);
+	border-bottom: 1px solid var(--background-modifier-border);
+	padding: 4px 6px 5px;
+	margin-bottom: 4px;
+}
+
+.ff-row-grip {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	color: var(--text-faint);
+	cursor: grab;
+	opacity: 0;
+}
+
+.ff-row-grip svg {
+	width: 12px;
+	height: 12px;
+}
+
+.ff-row:hover .ff-row-grip {
+	opacity: 0.8;
+}
+
+.ff-row-grip:active {
+	cursor: grabbing;
+}
+
+.ff-row-idx {
+	text-align: right;
+	font-size: 11px;
+	line-height: 16px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+}
+
+.ff-row.is-dragging {
+	opacity: 0.45;
+	background: var(--background-modifier-hover);
+}
+
+.ff-row.drop-before {
+	box-shadow: inset 0 2px 0 var(--interactive-accent);
+}
+
+.ff-row.drop-after {
+	box-shadow: inset 0 -2px 0 var(--interactive-accent);
+}
+
+/* 隐藏 / 放行：都用默认文字色，不抢眼 */
+.ff-chip.is-hide,
+.ff-chip.is-show {
+	color: var(--text-muted);
+	background: var(--background-modifier-border);
+	border-color: transparent;
+}
+
+/* ---------- 输入框：不依赖主题默认样式（Underwater 下几乎看不见） ---------- */
+.ff-add .ff-add-input,
+.ff-search .ff-search-input,
+.ff-edit-line .ff-edit-input,
+.ff-edit-line .ff-edit-scope {
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+	box-shadow: none;
+	border-radius: 6px;
+	padding: 4px 8px;
+	height: 30px;
+}
+
+.ff-add .ff-add-input:focus,
+.ff-search .ff-search-input:focus,
+.ff-edit-line .ff-edit-input:focus,
+.ff-edit-line .ff-edit-scope:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 1px var(--interactive-accent);
+	outline: none;
+}
+
+.ff-add .ff-add-input::placeholder,
+.ff-search .ff-search-input::placeholder,
+.ff-edit-line .ff-edit-input::placeholder,
+.ff-edit-line .ff-edit-scope::placeholder {
+	color: var(--text-faint);
+	opacity: 1;
+}
+
+/* 设置页里下拉框跟输入框对齐 */
+.ff-select-wrap {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.ff-select-wrap::after {
+	content: "";
+	position: absolute;
+	right: 10px;
+	top: 50%;
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--text-faint);
+	border-bottom: 1.5px solid var(--text-faint);
+	transform: translateY(-70%) rotate(45deg);
+	pointer-events: none;
+}
+
+select.ff-select {
+	appearance: none;
+	-webkit-appearance: none;
+	height: 30px;
+	min-height: 30px;
+	padding: 0 26px 0 9px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	border-radius: 6px;
+	color: var(--text-normal);
+	box-shadow: none;
+}
+
+select.ff-select:focus {
+	border-color: var(--interactive-accent);
+}
+
+/* 隐藏 / 放行：都用默认文字色，不抢眼 */
+select.ff-action-select {
+	font-weight: 500;
+	color: var(--text-normal);
+}
+
+
+

@@ -1,0 +1,10 @@
+{
+  "id": "folder-hush",
+  "name": "Folder Hush",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Hide rarely used files and folders from the file explorer without deleting or moving them. Hidden items remain searchable and linkable.",
+  "author": "zuojinxin",
+  "authorUrl": "https://github.com/zuojinxin",
+  "isDesktopOnly": false
+}
