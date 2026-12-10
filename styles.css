@@ -531,6 +531,26 @@ button.ff-btn-soft:hover {
 	padding-left: 8px;
 }
 
+/* 常规设置沿用规则行的紧凑开关，避免上下两种开关尺寸不一致 */
+.ff-settings .checkbox-container {
+	width: 30px;
+	height: 16px;
+	min-width: 30px;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+
+.ff-settings .checkbox-container::after {
+	width: 12px;
+	height: 12px;
+	margin: 0;
+	transform: translate3d(2px, 0, 0);
+}
+
+.ff-settings .checkbox-container.is-enabled::after {
+	transform: translate3d(14px, 0, 0);
+}
+
 .ff-section + .ff-section {
 	margin-top: 26px;
 	padding-top: 0;
