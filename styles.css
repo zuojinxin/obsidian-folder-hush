@@ -1151,11 +1151,13 @@ button.ff-clean-btn.is-hidden {
 .ff-rule-matches {
 	grid-column: 4 / -1;
 	margin: 6px 0 2px;
-	padding-top: 7px;
-	border-top: 1px solid var(--background-modifier-border);
+	padding: 7px 8px 4px;
 	max-height: 190px;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	font-size: var(--font-ui-smaller);
+	line-height: 1.5;
+	color: var(--text-muted);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 6px;
 	background: var(--background-primary);
