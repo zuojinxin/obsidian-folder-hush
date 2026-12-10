@@ -36,6 +36,7 @@ Once the plugin is published, open **Settings → Community plugins → Browse**
 2. Or open **Settings → Folder Hush** and add a rule manually.
 3. Hidden items can be revealed temporarily from the ribbon eye icon, the status bar, or the command palette.
 4. Use the rules list to reorder priorities, edit patterns, or disable individual rules.
+5. If rules point to paths that no longer exist, use **Clean up invalid** next to the rule search box to remove them all at once.
 
 ### Rule types
 
@@ -88,6 +89,7 @@ MIT. See [LICENSE](LICENSE).
 - 支持精确路径、路径前缀、glob 和正则规则。
 - 可在文件右键菜单或插件设置里添加规则。
 - 支持作用目录、临时显示、隐藏清单、重命名跟随和规则优先级。
+- 规则指向的路径失效时会显示警告，可点搜索框右侧的「清理失效」一次删除全部失效规则。
 - 完全离线，无网络请求、无遥测、无账号。
 
 安装：将 Release 中的 `main.js`、`manifest.json`、`styles.css` 放入 `.obsidian/plugins/folder-hush/`，重载 Obsidian 后在第三方插件中启用。

@@ -1,4 +1,4 @@
-import { DropdownComponent, Notice, TextComponent, ToggleComponent, setIcon } from "obsidian";
+import { DropdownComponent, Modal, Notice, TextComponent, ToggleComponent, setIcon } from "obsidian";
 import type FolderFocusPlugin from "./main";
 import type { Decision } from "./engine";
 import {
@@ -35,6 +35,8 @@ export class RulesPane {
 	private previewEl: HTMLElement | null = null;
 	private addInput: TextComponent | null = null;
 	private addBtn: HTMLButtonElement | null = null;
+	private cleanBtn: HTMLButtonElement | null = null;
+	private cleanLabelEl: HTMLElement | null = null;
 
 	private addType: RuleType = "exact";
 	private addAction: "hide" | "show" = "hide";
@@ -91,6 +93,12 @@ export class RulesPane {
 			this.renderRules();
 		};
 
+		this.cleanBtn = this.barEl.createEl("button", { cls: "ff-clean-btn" });
+		this.cleanBtn.type = "button";
+		setIcon(this.cleanBtn.createSpan({ cls: "ff-clean-icon" }), "trash-2");
+		this.cleanLabelEl = this.cleanBtn.createSpan({ cls: "ff-clean-label" });
+		this.cleanBtn.onclick = () => this.confirmCleanStale();
+
 		this.listEl = parent.createDiv({ cls: "ff-rules" });
 		this.renderRules();
 	}
@@ -144,6 +152,7 @@ export class RulesPane {
 		this.onChange?.();
 
 		const all = this.ff.settings.rules;
+		this.updateCleanButton(all);
 		const q = this.query;
 		const match = (r: Rule) =>
 			!q ||
@@ -183,6 +192,70 @@ export class RulesPane {
 
 		this.restoreScroll(snaps);
 		this.lastRenderQuery = this.query;
+	}
+
+	private updateCleanButton(rules: Rule[]): void {
+		if (!this.cleanBtn || !this.cleanLabelEl) return;
+		const stale = rules.filter((r) => this.ff.isRuleStale(r)).length;
+		this.cleanBtn.toggleClass("is-hidden", stale === 0);
+		this.cleanBtn.disabled = stale === 0;
+		this.cleanLabelEl.setText(stale ? `清理失效 ${stale}` : "清理失效");
+		this.cleanBtn.title =
+			stale > 0 ? `一次删除 ${stale} 条指向不存在路径的规则` : "没有失效规则";
+		this.cleanBtn.setAttribute(
+			"aria-label",
+			stale > 0 ? `清理 ${stale} 条失效规则` : "没有失效规则"
+		);
+	}
+
+	private confirmCleanStale(): void {
+		const stale = this.ff.settings.rules.filter((r) => this.ff.isRuleStale(r));
+		if (!stale.length) {
+			new Notice("没有失效规则需要清理");
+			this.renderRules();
+			return;
+		}
+
+		const modal = new Modal(this.ff.app);
+		modal.titleEl.setText("清理失效规则");
+		modal.contentEl.createEl("p", {
+			text: `有 ${stale.length} 条规则指向的路径或作用目录已不存在。清理后无法撤销。`,
+		});
+		const list = modal.contentEl.createDiv({ cls: "ff-clean-list" });
+		for (const rule of stale.slice(0, 10)) {
+			const item = list.createDiv({ cls: "ff-clean-item" });
+			item.createSpan({
+				cls: "ff-clean-pattern",
+				text: rule.pattern || "（空规则）",
+			});
+			item.createSpan({
+				cls: "ff-clean-meta",
+				text: `${RULE_TYPE_LABEL[rule.type]} · ${RULE_ACTION_LABEL[rule.action]}`,
+			});
+		}
+		if (stale.length > 10) {
+			list.createDiv({
+				cls: "ff-clean-more",
+				text: `还有 ${stale.length - 10} 条未列出`,
+			});
+		}
+
+		const actions = modal.contentEl.createDiv({ cls: "ff-clean-actions" });
+		const cancel = actions.createEl("button", { text: "取消" });
+		cancel.onclick = () => modal.close();
+		const confirm = actions.createEl("button", {
+			cls: "mod-warning",
+			text: `清理 ${stale.length} 条`,
+		});
+		confirm.onclick = async () => {
+			const ids = new Set(stale.map((r) => r.id));
+			this.ff.settings.rules = this.ff.settings.rules.filter((r) => !ids.has(r.id));
+			await this.ff.saveSettings();
+			modal.close();
+			new Notice(`已清理 ${stale.length} 条失效规则`);
+			this.renderRules();
+		};
+		modal.open();
 	}
 
 	/** 规则区标题：条数和折叠状态放在这里，新增表单在它下面 */
@@ -266,8 +339,10 @@ export class RulesPane {
 			this.renderRules();
 		};
 
+		const actions = top.createDiv({ cls: "ff-row-actions" });
+
 		if (this.ff.isRuleStale(rule)) {
-			const warn = top.createSpan({ cls: "ff-row-icon ff-row-warn" });
+			const warn = actions.createSpan({ cls: "ff-row-icon ff-row-warn" });
 			setIcon(warn, "alert-triangle");
 			warn.setAttribute("aria-label", "规则指向的路径已不存在");
 			warn.setAttribute(
@@ -277,12 +352,12 @@ export class RulesPane {
 			warn.onclick = beginEdit;
 		}
 
-		const edit = top.createSpan({ cls: "ff-row-icon" });
+		const edit = actions.createSpan({ cls: "ff-row-icon" });
 		setIcon(edit, "pencil");
 		edit.setAttribute("aria-label", "编辑");
 		edit.onclick = beginEdit;
 
-		const del = top.createSpan({ cls: "ff-row-icon ff-row-del" });
+		const del = actions.createSpan({ cls: "ff-row-icon ff-row-del" });
 		setIcon(del, "x");
 		del.setAttribute("aria-label", "删除");
 		del.onclick = async (e) => {
