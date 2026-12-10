@@ -589,7 +589,7 @@ button.ff-btn-soft:hover {
 .ff-row {
 	position: relative;
 	display: grid;
-	grid-template-columns: 12px 14px 14px auto minmax(0, 1fr) auto auto auto;
+	grid-template-columns: 14px 14px auto minmax(0, 1fr) auto auto auto;
 	align-items: center;
 	column-gap: 8px;
 	padding: 6px 10px;
@@ -660,13 +660,18 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	align-items: center;
 	justify-content: center;
 	color: var(--text-faint);
-	cursor: pointer;
+	cursor: grab;
 	opacity: 0.75;
+	user-select: none;
 }
 
 .ff-row-chev:hover {
 	color: var(--text-normal);
 	opacity: 1;
+}
+
+.ff-row-chev:active {
+	cursor: grabbing;
 }
 
 .ff-row-chev svg {
@@ -692,11 +697,6 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	cursor: pointer;
 }
 
-.ff-row-detail,
-.ff-row-detail * {
-	cursor: default;
-}
-
 .ff-pill {
 	font-size: 10.5px;
 	line-height: 17px;
@@ -715,7 +715,7 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	flex-shrink: 0;
 	color: var(--text-muted);
 	cursor: pointer;
-	opacity: 0.18;
+	opacity: 0;
 }
 
 .ff-row-actions {
@@ -753,7 +753,7 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 }
 
 .ff-row-detail {
-	grid-column: 5 / -1;
+	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -761,15 +761,22 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	margin-top: 5px;
 }
 
-.ff-row-editing {
-	display: block;
+.ff-row-editor {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	margin-top: 6px;
+	padding-top: 8px;
+	border-top: 1px solid var(--background-modifier-border);
 }
 
-.ff-row-editing .ff-edit-line {
+.ff-row-editor .ff-edit-line {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	align-items: center;
-	margin-bottom: 8px;
+	width: 100%;
+	margin-bottom: 0;
 }
 
 .ff-edit-input {
@@ -1136,7 +1143,7 @@ button.ff-clean-btn.is-hidden {
 }
 
 .ff-rule-matches {
-	grid-column: 5 / -1;
+	grid-column: 1 / -1;
 	margin: 6px 0 2px;
 	max-height: 190px;
 	overflow-y: auto;
@@ -1163,30 +1170,6 @@ button.ff-clean-btn.is-hidden {
 	border-bottom: 1px solid var(--background-modifier-border);
 	padding: 4px 6px 5px;
 	margin-bottom: 4px;
-}
-
-.ff-row-grip {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	color: var(--text-faint);
-	cursor: grab;
-	opacity: 0.28;
-}
-
-.ff-row-grip svg {
-	width: 12px;
-	height: 12px;
-}
-
-.ff-row:hover .ff-row-grip,
-.ff-row:focus-within .ff-row-grip {
-	opacity: 0.8;
-}
-
-.ff-row-grip:active {
-	cursor: grabbing;
 }
 
 .ff-row-idx {

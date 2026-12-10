@@ -3,7 +3,6 @@ import type FolderFocusPlugin from "./main";
 import type { Decision } from "./engine";
 import {
 	RULE_ACTION_LABEL,
-	RULE_TARGET_LABEL,
 	RULE_TYPE_LABEL,
 	Rule,
 	RuleType,
@@ -43,7 +42,6 @@ export class RulesPane {
 	private addPattern = "";
 	private pending: Rule | null = null;
 
-	private editingId: string | null = null;
 	private editDraft: Rule | null = null;
 
 	private query = "";
@@ -69,7 +67,7 @@ export class RulesPane {
 			this.headEl = headEl;
 			headEl.setAttribute(
 				"aria-label",
-				"同一个文件被多条规则命中时，只采用列表最靠上的那条；拖动左侧把手可调整顺序"
+				"同一个文件被多条规则命中时，只采用列表最靠上的那条；拖动规则行可调整顺序"
 			);
 			headEl.onclick = () => {
 				this.listCollapsed = !this.listCollapsed;
@@ -186,8 +184,7 @@ export class RulesPane {
 		const decisions = this.ff.engine.compute();
 		for (const rule of rules) {
 			const index = all.findIndex((r) => r.id === rule.id) + 1;
-			if (this.editingId === rule.id) this.renderEditRow(rule, index);
-			else this.renderRow(rule, index, decisions);
+			this.renderRow(rule, index, decisions);
 		}
 
 		this.restoreScroll(snaps);
@@ -301,13 +298,11 @@ export class RulesPane {
 
 		const top = row.createDiv({ cls: "ff-row-top" });
 
-		const grip = top.createSpan({ cls: "ff-row-grip" });
-		setIcon(grip, "grip-vertical");
-		grip.setAttribute("aria-label", "拖动调整优先级");
-
+		// 箭头同时作为拖拽把手：点击展开/收起，拖动调整优先级
 		const chev = top.createSpan({ cls: "ff-row-chev" });
 		setIcon(chev, expanded ? "chevron-down" : "chevron-right");
-		chev.setAttribute("aria-label", expanded ? "收起详情和命中清单" : "展开详情和命中清单");
+		chev.setAttribute("aria-label", expanded ? "收起编辑和命中清单" : "展开编辑和命中清单");
+		chev.setAttribute("title", "点击展开/收起；拖动调整优先级");
 
 		top.createSpan({ cls: "ff-row-idx", text: `${index}` });
 
@@ -325,6 +320,7 @@ export class RulesPane {
 		toggle.onclick = async (e) => {
 			e.stopPropagation();
 			rule.enabled = !rule.enabled;
+			if (this.editDraft?.id === rule.id) this.editDraft.enabled = rule.enabled;
 			row.toggleClass("is-off", !rule.enabled);
 			paintToggle();
 			await this.ff.saveSettings();
@@ -340,17 +336,19 @@ export class RulesPane {
 
 		const hit = this.ff.engine.countMatches(rule, decisions).hit;
 		const hitEl = top.createSpan({ cls: "ff-row-hit", text: `命中 ${hit}` });
-		hitEl.setAttribute("aria-label", expanded ? "收起命中的文件清单" : "展开查看命中的文件和文件夹");
-		hitEl.setAttribute("title", expanded ? "收起详情" : "展开详情和命中清单");
+		hitEl.setAttribute("aria-label", expanded ? "收起编辑和命中清单" : "展开编辑和命中清单");
+		hitEl.setAttribute("title", expanded ? "收起编辑和命中清单" : "展开编辑和命中清单");
 
-		const beginEdit = (e: MouseEvent) => {
+		const actions = top.createDiv({ cls: "ff-row-actions" });
+
+		const openEditor = (e: MouseEvent) => {
 			e.stopPropagation();
-			this.editingId = rule.id;
+			if (this.expandedRules.has(rule.id)) return;
+			this.expandedRules.clear();
+			this.expandedRules.add(rule.id);
 			this.editDraft = { ...rule };
 			this.renderRules();
 		};
-
-		const actions = top.createDiv({ cls: "ff-row-actions" });
 
 		if (this.ff.isRuleStale(rule)) {
 			const warn = actions.createSpan({ cls: "ff-row-icon ff-row-warn" });
@@ -358,21 +356,18 @@ export class RulesPane {
 			warn.setAttribute("aria-label", "规则指向的路径已不存在");
 			warn.setAttribute(
 				"title",
-				"规则指向的路径已不存在：可能是改名时未跟随，或路径已被删除。点此编辑规则"
+				"规则指向的路径已不存在：可能是改名时未跟随，或路径已被删除。点此展开编辑规则"
 			);
-			warn.onclick = beginEdit;
+			warn.onclick = openEditor;
 		}
-
-		const edit = actions.createSpan({ cls: "ff-row-icon" });
-		setIcon(edit, "pencil");
-		edit.setAttribute("aria-label", "编辑");
-		edit.onclick = beginEdit;
 
 		const del = actions.createSpan({ cls: "ff-row-icon ff-row-del" });
 		setIcon(del, "x");
 		del.setAttribute("aria-label", "删除");
 		del.onclick = async (e) => {
 			e.stopPropagation();
+			if (this.editDraft?.id === rule.id) this.editDraft = null;
+			this.expandedRules.delete(rule.id);
 			this.ff.settings.rules = this.ff.settings.rules.filter((r) => r.id !== rule.id);
 			await this.ff.saveSettings();
 			this.renderRules();
@@ -380,18 +375,31 @@ export class RulesPane {
 
 		const toggleExpand = (e: MouseEvent) => {
 			e.stopPropagation();
-			if (expanded) this.expandedRules.delete(rule.id);
-			else this.expandedRules.add(rule.id);
+			if (this.expandedRules.has(rule.id)) {
+				this.expandedRules.delete(rule.id);
+				if (this.editDraft?.id === rule.id) this.editDraft = null;
+			} else {
+				this.expandedRules.clear();
+				this.expandedRules.add(rule.id);
+				this.editDraft = { ...rule };
+			}
 			this.renderRules();
 		};
-		chev.onclick = toggleExpand;
+		chev.onclick = (e) => {
+			e.stopPropagation();
+			if (this.suppressClick) {
+				this.suppressClick = false;
+				return;
+			}
+			toggleExpand(e);
+		};
 		hitEl.onclick = toggleExpand;
 
 		// 整行都能点开，但开关、图标、箭头、命中数和展开区自己处理点击
 		const ownsClick = (target: EventTarget | null) => {
 			const el = target as HTMLElement | null;
 			return !!el?.closest(
-				".ff-row-grip, .ff-row-chev, .ff-row-hit, .ff-row-icon, .ff-row-detail, .checkbox-container, input, button, label, a"
+				".ff-row-chev, .ff-row-hit, .ff-row-icon, .ff-row-detail, .ff-rule-matches, .checkbox-container, input, button, label, a"
 			);
 		};
 		row.onclick = (e) => {
@@ -404,19 +412,64 @@ export class RulesPane {
 		};
 
 		if (expanded) {
-			const detail = row.createDiv({ cls: "ff-row-detail" });
-			detail.createSpan({ cls: "ff-chip", text: RULE_TYPE_LABEL[rule.type] });
-			detail.createSpan({ cls: "ff-chip", text: RULE_TARGET_LABEL[rule.target] });
-			if (rule.scope) detail.createSpan({ cls: "ff-chip", text: `只在 ${rule.scope}` });
-			if (this.ff.isRuleStale(rule)) {
-				detail.createSpan({ cls: "ff-chip is-warn", text: "路径不存在" });
-			}
-
+			const draft = this.editDraft?.id === rule.id ? this.editDraft : { ...rule };
+			this.editDraft = draft;
+			this.renderInlineEditor(row, rule, draft);
 			this.renderRuleMatches(row, rule, decisions);
 		}
 
 		// 拖动排序：搜索过滤时顺序没有意义，禁用
-		if (!this.query) this.enableDrag(row, rule, grip, name);
+		if (!this.query) this.enableDrag(row, rule, chev, name);
+	}
+
+	private renderInlineEditor(row: HTMLElement, rule: Rule, draft: Rule): void {
+		const detail = row.createDiv({ cls: "ff-row-detail ff-row-editor" });
+
+		const line1 = detail.createDiv({ cls: "ff-edit-line" });
+		this.typeSelect(line1, draft.type, (v) => {
+			draft.type = v;
+		});
+		this.actionSelect(line1, draft.action, (v) => {
+			draft.action = v;
+		});
+
+		const input = new TextComponent(line1);
+		input.setValue(draft.pattern);
+		input.onChange((v) => {
+			draft.pattern = v;
+		});
+		input.inputEl.addClass("ff-edit-input");
+
+		const line2 = detail.createDiv({ cls: "ff-edit-line" });
+		const scope = new TextComponent(line2);
+		scope.setPlaceholder("只在某个目录内生效（可留空）");
+		scope.setValue(draft.scope ?? "");
+		scope.onChange((v) => {
+			draft.scope = v.trim() || undefined;
+		});
+		scope.inputEl.addClass("ff-edit-scope");
+
+		const btns = line2.createDiv({ cls: "ff-edit-btns" });
+		const save = btns.createEl("button", { cls: "mod-cta", text: "保存" });
+		save.onclick = async () => {
+			const err = validatePattern(draft);
+			if (err) {
+				new Notice(err);
+				return;
+			}
+			draft.enabled = rule.enabled;
+			const i = this.ff.settings.rules.findIndex((r) => r.id === rule.id);
+			if (i >= 0) this.ff.settings.rules[i] = draft;
+			this.editDraft = null;
+			await this.ff.saveSettings();
+			this.renderRules();
+		};
+		const cancel = btns.createEl("button", { text: "取消" });
+		cancel.onclick = () => {
+			this.expandedRules.delete(rule.id);
+			this.editDraft = null;
+			this.renderRules();
+		};
 	}
 
 	/** 规则行展开后的命中清单 */
@@ -452,14 +505,14 @@ export class RulesPane {
 		}
 	}
 
-	private enableDrag(row: HTMLElement, rule: Rule, grip: HTMLElement, anchor: HTMLElement): void {
-		// 把手和规则本体都能拖；开关、图标、箭头、命中数和展开区不触发拖动
+	private enableDrag(row: HTMLElement, rule: Rule, handle: HTMLElement, anchor: HTMLElement): void {
+		// 箭头和规则本体都能拖；开关、图标、命中数和展开区不触发拖动
 		row.setAttribute("draggable", "true");
-		grip.setAttribute("title", "拖动调整优先级；也可直接拖规则行");
+		handle.setAttribute("title", "拖动调整优先级；点击展开/收起");
 		row.addEventListener("mousedown", (e) => {
 			const el = e.target as HTMLElement | null;
 			this.dragBlocked = !!el?.closest(
-				".ff-row-detail, .ff-row-icon, .ff-row-chev, .ff-row-hit, .checkbox-container, input, button, label, a"
+				".ff-row-detail, .ff-rule-matches, .ff-row-icon, .ff-row-hit, .checkbox-container, input, button, label, a"
 			);
 		}, true);
 
@@ -525,62 +578,6 @@ export class RulesPane {
 		rules.splice(idx, 0, moved);
 		await this.ff.saveSettings();
 		this.renderRules();
-	}
-
-	private renderEditRow(rule: Rule, index: number): void {
-		if (!this.listEl || !this.editDraft) return;
-		const draft = this.editDraft;
-		const row = this.listEl.createDiv({ cls: "ff-row ff-row-editing" });
-
-		const line0 = row.createDiv({ cls: "ff-edit-line" });
-		line0.createSpan({ cls: "ff-row-idx", text: `${index}` });
-		line0.createSpan({ cls: "ff-sec-count", text: "编辑规则（优先级不变）" });
-
-		const line1 = row.createDiv({ cls: "ff-edit-line" });
-		this.typeSelect(line1, draft.type, (v) => {
-			draft.type = v;
-		});
-		this.actionSelect(line1, draft.action, (v) => {
-			draft.action = v;
-		});
-
-		const input = new TextComponent(line1);
-		input.setValue(draft.pattern);
-		input.onChange((v) => {
-			draft.pattern = v;
-		});
-		input.inputEl.addClass("ff-edit-input");
-
-		const line2 = row.createDiv({ cls: "ff-edit-line" });
-		const scope = new TextComponent(line2);
-		scope.setPlaceholder("只在某个目录内生效（可留空）");
-		scope.setValue(draft.scope ?? "");
-		scope.onChange((v) => {
-			draft.scope = v.trim() || undefined;
-		});
-		scope.inputEl.addClass("ff-edit-scope");
-
-		const btns = line2.createDiv({ cls: "ff-edit-btns" });
-		const save = btns.createEl("button", { cls: "mod-cta", text: "保存" });
-		save.onclick = async () => {
-			const err = validatePattern(draft);
-			if (err) {
-				new Notice(err);
-				return;
-			}
-			const i = this.ff.settings.rules.findIndex((r) => r.id === rule.id);
-			if (i >= 0) this.ff.settings.rules[i] = draft;
-			this.editingId = null;
-			this.editDraft = null;
-			await this.ff.saveSettings();
-			this.renderRules();
-		};
-		const cancel = btns.createEl("button", { text: "取消" });
-		cancel.onclick = () => {
-			this.editingId = null;
-			this.editDraft = null;
-			this.renderRules();
-		};
 	}
 
 	/* ------------------------------ 新增表单 ------------------------------ */
