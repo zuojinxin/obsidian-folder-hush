@@ -605,49 +605,51 @@ button.ff-btn-soft:hover {
 	opacity: 0.5;
 }
 
-/* 规则行使用紧凑开关，避免原生 40×22 的开关压过规则文字 */
+/* 规则行的启用状态用眼睛图标，避免开关在列表中显得笨重 */
 button.ff-row-toggle {
-	position: relative;
-	width: 30px;
-	height: 16px;
-	flex: 0 0 30px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	flex: 0 0 22px;
 	padding: 0;
 	border: 0;
-	border-radius: 999px;
-	background: var(--background-modifier-border);
+	border-radius: 5px;
+	background: transparent;
 	box-shadow: none;
+	color: var(--text-faint);
 	cursor: pointer;
-	transition: background-color 0.15s ease;
+	transition: color 0.12s ease, background-color 0.12s ease;
 }
 
 button.ff-row-toggle:hover {
-	background: var(--background-modifier-border-hover, var(--background-modifier-border));
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
 }
 
 button.ff-row-toggle.is-on {
-	background: var(--interactive-accent);
+	color: var(--interactive-accent);
+}
+
+button.ff-row-toggle.is-on:hover {
+	color: var(--interactive-accent);
 }
 
 button.ff-row-toggle:focus-visible {
 	outline: 2px solid var(--interactive-accent);
-	outline-offset: 2px;
+	outline-offset: 1px;
 }
 
-.ff-row-toggle-knob {
-	position: absolute;
-	top: 2px;
-	left: 2px;
-	width: 12px;
-	height: 12px;
-	border-radius: 50%;
-	background: var(--text-on-accent, #fff);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-	pointer-events: none;
-	transition: transform 0.15s ease;
+.ff-row-toggle-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
-button.ff-row-toggle.is-on .ff-row-toggle-knob {
-	transform: translateX(14px);
+.ff-row-toggle-icon svg {
+	width: 16px;
+	height: 16px;
 }
 
 /* 让行首控件直接参与 .ff-row 的栅格，展开区才能和路径严格对齐 */

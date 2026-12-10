@@ -313,9 +313,10 @@ export class RulesPane {
 
 		const toggle = top.createEl("button", { cls: "ff-row-toggle" });
 		toggle.type = "button";
-		toggle.createSpan({ cls: "ff-row-toggle-knob" });
+		const toggleIcon = toggle.createSpan({ cls: "ff-row-toggle-icon" });
 		const paintToggle = () => {
 			toggle.toggleClass("is-on", rule.enabled);
+			setIcon(toggleIcon, rule.enabled ? "eye" : "eye-off");
 			toggle.setAttribute("aria-pressed", String(rule.enabled));
 			const label = rule.enabled ? "已启用，点击停用此规则" : "已停用，点击启用此规则";
 			toggle.setAttribute("aria-label", label);
