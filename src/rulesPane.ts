@@ -1,4 +1,4 @@
-import { DropdownComponent, Modal, Notice, TextComponent, ToggleComponent, setIcon } from "obsidian";
+import { DropdownComponent, Modal, Notice, TextComponent, setIcon } from "obsidian";
 import type FolderFocusPlugin from "./main";
 import type { Decision } from "./engine";
 import {
@@ -311,13 +311,24 @@ export class RulesPane {
 
 		top.createSpan({ cls: "ff-row-idx", text: `${index}` });
 
-		const toggle = new ToggleComponent(top);
-		toggle.setValue(rule.enabled);
-		toggle.onChange(async (v) => {
-			rule.enabled = v;
-			row.toggleClass("is-off", !v);
+		const toggle = top.createEl("button", { cls: "ff-row-toggle" });
+		toggle.type = "button";
+		toggle.createSpan({ cls: "ff-row-toggle-knob" });
+		const paintToggle = () => {
+			toggle.toggleClass("is-on", rule.enabled);
+			toggle.setAttribute("aria-pressed", String(rule.enabled));
+			const label = rule.enabled ? "已启用，点击停用此规则" : "已停用，点击启用此规则";
+			toggle.setAttribute("aria-label", label);
+			toggle.title = label;
+		};
+		paintToggle();
+		toggle.onclick = async (e) => {
+			e.stopPropagation();
+			rule.enabled = !rule.enabled;
+			row.toggleClass("is-off", !rule.enabled);
+			paintToggle();
 			await this.ff.saveSettings();
-		});
+		};
 
 		const name = top.createSpan({ cls: "ff-row-name", text: rule.pattern || "（空）" });
 		name.setAttribute("title", rule.pattern || "（空）");
