@@ -753,7 +753,7 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 }
 
 .ff-row-detail {
-	grid-column: 1 / -1;
+	grid-column: 4 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -1149,8 +1149,10 @@ button.ff-clean-btn.is-hidden {
 }
 
 .ff-rule-matches {
-	grid-column: 1 / -1;
+	grid-column: 4 / -1;
 	margin: 6px 0 2px;
+	padding-top: 7px;
+	border-top: 1px solid var(--background-modifier-border);
 	max-height: 190px;
 	overflow-y: auto;
 	overscroll-behavior: contain;

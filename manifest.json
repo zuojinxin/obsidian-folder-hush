@@ -1,7 +1,7 @@
 {
   "id": "folder-hush",
   "name": "Folder Hush",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "minAppVersion": "1.5.0",
   "description": "从文件浏览器中隐藏很少使用的文件和文件夹，而无需删除或移动它们。隐藏的项目仍可搜索和链接。",
   "author": "zuojinxin",
