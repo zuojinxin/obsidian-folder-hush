@@ -1,6 +1,6 @@
 {
   "name": "obsidian-folder-hush",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Hide rarely used files and folders from the Obsidian file explorer without touching your files.",
   "main": "main.js",
   "scripts": {

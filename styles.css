@@ -589,7 +589,7 @@ button.ff-btn-soft:hover {
 .ff-row {
 	position: relative;
 	display: grid;
-	grid-template-columns: 14px 14px auto minmax(0, 1fr) auto auto auto;
+	grid-template-columns: auto 30px minmax(0, 1fr) auto auto auto;
 	align-items: center;
 	column-gap: 8px;
 	padding: 6px 10px;
@@ -655,28 +655,47 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	display: contents;
 }
 
-.ff-row-chev {
-	display: flex;
+.ff-row-disclose {
+	display: inline-flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-end;
+	gap: 1px;
+	min-width: 24px;
+	padding: 0 1px;
+	border-radius: 4px;
 	color: var(--text-faint);
 	cursor: grab;
-	opacity: 0.75;
 	user-select: none;
 }
 
-.ff-row-chev:hover {
+.ff-row-disclose:hover,
+.ff-row.is-expanded .ff-row-disclose {
 	color: var(--text-normal);
-	opacity: 1;
 }
 
-.ff-row-chev:active {
+.ff-row-disclose:active {
 	cursor: grabbing;
 }
 
-.ff-row-chev svg {
-	width: 14px;
-	height: 14px;
+.ff-row-disclose:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+
+.ff-row-caret {
+	display: flex;
+	align-items: center;
+	opacity: 0.55;
+}
+
+.ff-row-disclose:hover .ff-row-caret,
+.ff-row.is-expanded .ff-row-caret {
+	opacity: 1;
+}
+
+.ff-row-caret svg {
+	width: 12px;
+	height: 12px;
 }
 
 .ff-row-name {
@@ -692,7 +711,6 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 
 /* 整行可点开；文字区给出手型提示，展开区保持普通光标 */
 .ff-row-name,
-.ff-row-idx,
 .ff-pill {
 	cursor: pointer;
 }
@@ -753,7 +771,7 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 }
 
 .ff-row-detail {
-	grid-column: 4 / -1;
+	grid-column: 3 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -1149,7 +1167,7 @@ button.ff-clean-btn.is-hidden {
 }
 
 .ff-rule-matches {
-	grid-column: 4 / -1;
+	grid-column: 3 / -1;
 	margin: 6px 0 2px;
 	padding: 7px 8px 4px;
 	max-height: 190px;
@@ -1184,10 +1202,11 @@ button.ff-clean-btn.is-hidden {
 
 .ff-row-idx {
 	text-align: right;
+	min-width: 12px;
 	font-size: 11px;
 	line-height: 16px;
 	font-variant-numeric: tabular-nums;
-	color: var(--text-faint);
+	color: inherit;
 }
 
 .ff-row.is-dragging {

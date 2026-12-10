@@ -304,13 +304,16 @@ export class RulesPane {
 
 		const top = row.createDiv({ cls: "ff-row-top" });
 
-		// 箭头同时作为拖拽把手：点击展开/收起，拖动调整优先级
-		const chev = top.createSpan({ cls: "ff-row-chev" });
-		setIcon(chev, expanded ? "chevron-down" : "chevron-right");
-		chev.setAttribute("aria-label", expanded ? "收起编辑和命中清单" : "展开编辑和命中清单");
-		chev.setAttribute("title", "点击展开/收起；拖动调整优先级");
-
-		top.createSpan({ cls: "ff-row-idx", text: `${index}` });
+		// 序号与折叠箭头合并：点击展开/收起，拖动调整优先级
+		const disclose = top.createSpan({ cls: "ff-row-disclose" });
+		disclose.createSpan({ cls: "ff-row-idx", text: `${index}` });
+		const caret = disclose.createSpan({ cls: "ff-row-caret" });
+		setIcon(caret, expanded ? "chevron-down" : "chevron-right");
+		disclose.setAttribute("role", "button");
+		disclose.tabIndex = 0;
+		disclose.setAttribute("aria-expanded", String(expanded));
+		disclose.setAttribute("aria-label", expanded ? "收起编辑和命中清单" : "展开编辑和命中清单");
+		disclose.setAttribute("title", "点击展开/收起；拖动调整优先级");
 
 		const toggle = top.createEl("button", { cls: "ff-row-toggle" });
 		toggle.type = "button";
@@ -379,7 +382,7 @@ export class RulesPane {
 			this.renderRules();
 		};
 
-		const toggleExpand = (e: MouseEvent) => {
+		const toggleExpand = (e: Event) => {
 			e.stopPropagation();
 			if (this.expandedRules.has(rule.id)) {
 				this.expandedRules.delete(rule.id);
@@ -391,8 +394,17 @@ export class RulesPane {
 			}
 			this.renderRules();
 		};
-		chev.onclick = (e) => {
+		disclose.onclick = (e) => {
 			e.stopPropagation();
+			if (this.suppressClick) {
+				this.suppressClick = false;
+				return;
+			}
+			toggleExpand(e);
+		};
+		disclose.onkeydown = (e) => {
+			if (e.key !== "Enter" && e.key !== " ") return;
+			e.preventDefault();
 			if (this.suppressClick) {
 				this.suppressClick = false;
 				return;
@@ -401,11 +413,11 @@ export class RulesPane {
 		};
 		hitEl.onclick = toggleExpand;
 
-		// 整行都能点开，但开关、图标、箭头、命中数和展开区自己处理点击
+		// 整行都能点开，但开关、图标、序号/箭头、命中数和展开区自己处理点击
 		const ownsClick = (target: EventTarget | null) => {
 			const el = target as HTMLElement | null;
 			return !!el?.closest(
-				".ff-row-chev, .ff-row-hit, .ff-row-icon, .ff-row-detail, .ff-rule-matches, .checkbox-container, input, button, label, a"
+				".ff-row-disclose, .ff-row-hit, .ff-row-icon, .ff-row-detail, .ff-rule-matches, .checkbox-container, input, button, label, a"
 			);
 		};
 		row.onclick = (e) => {
@@ -446,7 +458,7 @@ export class RulesPane {
 		}
 
 		// 拖动排序：搜索过滤时顺序没有意义，禁用
-		if (!this.query) this.enableDrag(row, rule, chev, name);
+		if (!this.query) this.enableDrag(row, rule, disclose, name);
 	}
 
 	private renderInlineEditor(
