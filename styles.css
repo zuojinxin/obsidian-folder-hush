@@ -715,7 +715,7 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	flex-shrink: 0;
 	color: var(--text-muted);
 	cursor: pointer;
-	opacity: 0;
+	opacity: 0.18;
 }
 
 .ff-row-actions {
@@ -726,7 +726,8 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	min-width: 0;
 }
 
-.ff-row:hover .ff-row-icon {
+.ff-row:hover .ff-row-icon,
+.ff-row:focus-within .ff-row-icon {
 	opacity: 0.6;
 }
 
@@ -1171,7 +1172,7 @@ button.ff-clean-btn.is-hidden {
 	flex-shrink: 0;
 	color: var(--text-faint);
 	cursor: grab;
-	opacity: 0;
+	opacity: 0.28;
 }
 
 .ff-row-grip svg {
@@ -1179,7 +1180,8 @@ button.ff-clean-btn.is-hidden {
 	height: 12px;
 }
 
-.ff-row:hover .ff-row-grip {
+.ff-row:hover .ff-row-grip,
+.ff-row:focus-within .ff-row-grip {
 	opacity: 0.8;
 }
 
