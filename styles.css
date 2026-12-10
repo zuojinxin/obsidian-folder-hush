@@ -837,6 +837,11 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	min-width: 120px;
 }
 
+.ff-add-scope {
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
 .ff-add-btn {
 	flex-shrink: 0;
 	margin-left: auto;
@@ -849,7 +854,8 @@ button.ff-row-toggle.is-on .ff-row-toggle-knob {
 	min-height: 18px;
 }
 
-.ff-add-preview.is-error .ff-preview-msg {
+.ff-add-preview.is-error .ff-preview-msg,
+.ff-rule-matches.is-error .ff-preview-msg {
 	color: var(--text-error);
 }
 
@@ -1203,6 +1209,7 @@ button.ff-clean-btn.is-hidden {
 
 /* ---------- 输入框：不依赖主题默认样式（Underwater 下几乎看不见） ---------- */
 .ff-add .ff-add-input,
+.ff-add .ff-add-scope,
 .ff-search .ff-search-input,
 .ff-edit-line .ff-edit-input,
 .ff-edit-line .ff-edit-scope {
@@ -1216,6 +1223,7 @@ button.ff-clean-btn.is-hidden {
 }
 
 .ff-add .ff-add-input:focus,
+.ff-add .ff-add-scope:focus,
 .ff-search .ff-search-input:focus,
 .ff-edit-line .ff-edit-input:focus,
 .ff-edit-line .ff-edit-scope:focus {
@@ -1225,6 +1233,7 @@ button.ff-clean-btn.is-hidden {
 }
 
 .ff-add .ff-add-input::placeholder,
+.ff-add .ff-add-scope::placeholder,
 .ff-search .ff-search-input::placeholder,
 .ff-edit-line .ff-edit-input::placeholder,
 .ff-edit-line .ff-edit-scope::placeholder {

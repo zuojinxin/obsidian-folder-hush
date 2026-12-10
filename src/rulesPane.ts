@@ -33,6 +33,7 @@ export class RulesPane {
 	private listEl: HTMLElement | null = null;
 	private previewEl: HTMLElement | null = null;
 	private addInput: TextComponent | null = null;
+	private addScopeInput: TextComponent | null = null;
 	private addBtn: HTMLButtonElement | null = null;
 	private cleanBtn: HTMLButtonElement | null = null;
 	private cleanLabelEl: HTMLElement | null = null;
@@ -40,6 +41,7 @@ export class RulesPane {
 	private addType: RuleType = "exact";
 	private addAction: "hide" | "show" = "hide";
 	private addPattern = "";
+	private addScope = "";
 	private pending: Rule | null = null;
 
 	private editDraft: Rule | null = null;
@@ -143,6 +145,10 @@ export class RulesPane {
 
 	private renderRules(): void {
 		if (!this.listEl) return;
+		if (this.editorPreviewTimer !== null) {
+			window.clearTimeout(this.editorPreviewTimer);
+			this.editorPreviewTimer = null;
+		}
 		this.renderHead();
 		// 重排/展开都会重建 DOM，先记下各层滚动位置；必须在清空之前读，否则已经归零
 		const snaps = this.query === this.lastRenderQuery ? this.captureScroll() : [];
@@ -329,7 +335,7 @@ export class RulesPane {
 		const name = top.createSpan({ cls: "ff-row-name", text: rule.pattern || "（空）" });
 		name.setAttribute("title", rule.pattern || "（空）");
 
-		top.createSpan({
+		const actionPill = top.createSpan({
 			cls: `ff-pill ${rule.action === "show" ? "is-show" : "is-hide"}`,
 			text: RULE_ACTION_LABEL[rule.action],
 		});
@@ -414,29 +420,58 @@ export class RulesPane {
 		if (expanded) {
 			const draft = this.editDraft?.id === rule.id ? this.editDraft : { ...rule };
 			this.editDraft = draft;
-			this.renderInlineEditor(row, rule, draft);
-			this.renderRuleMatches(row, rule, decisions);
+			let refreshPreview = () => {};
+			this.renderInlineEditor(row, rule, draft, () => {
+				this.scheduleEditorPreview(() => refreshPreview());
+			});
+
+			const panel = row.createDiv({ cls: "ff-rule-matches" });
+			refreshPreview = () => {
+				name.setText(draft.pattern || "（空）");
+				name.setAttribute("title", draft.pattern || "（空）");
+				actionPill.setText(RULE_ACTION_LABEL[draft.action]);
+				actionPill.toggleClass("is-show", draft.action === "show");
+				actionPill.toggleClass("is-hide", draft.action === "hide");
+
+				const preview = this.renderMatchPreview(
+					panel,
+					draft,
+					50,
+					decisions,
+					"这条规则当前没有命中任何项"
+				);
+				hitEl.setText(preview.valid ? `命中 ${preview.hit}` : "命中 —");
+			};
+			refreshPreview();
 		}
 
 		// 拖动排序：搜索过滤时顺序没有意义，禁用
 		if (!this.query) this.enableDrag(row, rule, chev, name);
 	}
 
-	private renderInlineEditor(row: HTMLElement, rule: Rule, draft: Rule): void {
+	private renderInlineEditor(
+		row: HTMLElement,
+		rule: Rule,
+		draft: Rule,
+		onDraftChange: () => void
+	): void {
 		const detail = row.createDiv({ cls: "ff-row-detail ff-row-editor" });
 
 		const line1 = detail.createDiv({ cls: "ff-edit-line" });
 		this.typeSelect(line1, draft.type, (v) => {
 			draft.type = v;
+			onDraftChange();
 		});
 		this.actionSelect(line1, draft.action, (v) => {
 			draft.action = v;
+			onDraftChange();
 		});
 
 		const input = new TextComponent(line1);
 		input.setValue(draft.pattern);
 		input.onChange((v) => {
 			draft.pattern = v;
+			onDraftChange();
 		});
 		input.inputEl.addClass("ff-edit-input");
 
@@ -446,6 +481,7 @@ export class RulesPane {
 		scope.setValue(draft.scope ?? "");
 		scope.onChange((v) => {
 			draft.scope = v.trim() || undefined;
+			onDraftChange();
 		});
 		scope.inputEl.addClass("ff-edit-scope");
 
@@ -472,29 +508,66 @@ export class RulesPane {
 		};
 	}
 
-	/** 规则行展开后的命中清单 */
-	private renderRuleMatches(row: HTMLElement, rule: Rule, decisions: Map<string, Decision>): void {
-		const res = this.ff.engine.previewMatches(rule, 50, decisions);
-		const panel = row.createDiv({ cls: "ff-rule-matches" });
+	/**
+	 * 新增规则和展开规则共用同一套实时命中预览。
+	 * 返回 hit / valid 供调用方同步顶部“命中 N”。
+	 */
+	private renderMatchPreview(
+		panel: HTMLElement,
+		rule: Rule,
+		limit: number,
+		decisions: Map<string, Decision>,
+		emptyText: string
+	): { hit: number; valid: boolean } {
+		panel.empty();
+		panel.removeClass("is-error");
 
-		if (res.hit === 0) {
-			panel.createDiv({ cls: "ff-preview-more", text: "这条规则当前没有命中任何项" });
-			return;
+		const err = validatePattern(rule);
+		if (err) {
+			panel.addClass("is-error");
+			panel.createDiv({ cls: "ff-preview-msg", text: "✗ " + err });
+			return { hit: 0, valid: false };
 		}
 
+		const res = this.ff.engine.previewMatches(rule, limit, decisions);
+		if (res.hit === 0) {
+			panel.createDiv({ cls: "ff-preview-more", text: emptyText });
+			return { hit: 0, valid: true };
+		}
+
+		const change = rule.action === "hide" ? res.visible : res.hit - res.visible;
+		const head = panel.createDiv({ cls: "ff-preview-head" });
+		head.createSpan({ text: `命中 ${res.hit} 项` });
+		head.createSpan({
+			cls: "ff-preview-sub",
+			text:
+				change > 0
+					? `，其中 ${change} 项会${rule.action === "hide" ? "被隐藏" : "被显示"}`
+					: "，都已经处于该状态",
+		});
+
+		const list = panel.createDiv({ cls: "ff-preview-list" });
 		for (const it of res.items) {
-			const item = panel.createDiv({ cls: "ff-preview-item" });
+			const changed = rule.action === "hide" ? it.visible : !it.visible;
+			const item = list.createDiv({ cls: "ff-preview-item" });
+			if (!changed) item.addClass("is-same");
+
 			const icon = item.createSpan({ cls: "ff-preview-icon" });
 			setIcon(icon, it.isFolder ? "folder" : "file-text");
+
 			const pathEl = item.createSpan({
 				cls: "ff-preview-path",
 				text: it.isFolder ? `${it.path}/` : it.path,
 			});
 			pathEl.setAttribute("title", it.path);
-			item.createSpan({
-				cls: `ff-preview-state${it.visible ? "" : " is-off"}`,
-				text: it.visible ? "可见" : "已隐藏",
-			});
+
+			const state = item.createSpan({ cls: "ff-preview-state" });
+			if (changed) {
+				state.setText(rule.action === "hide" ? "将隐藏" : "将显示");
+				state.addClass(rule.action === "hide" ? "is-hide" : "is-show");
+			} else {
+				state.setText(rule.action === "hide" ? "已隐藏" : "已显示");
+			}
 		}
 
 		if (res.hit > res.items.length) {
@@ -503,6 +576,8 @@ export class RulesPane {
 				text: `共 ${res.hit} 项，这里只列前 ${res.items.length} 项`,
 			});
 		}
+
+		return { hit: res.hit, valid: true };
 	}
 
 	private enableDrag(row: HTMLElement, rule: Rule, handle: HTMLElement, anchor: HTMLElement): void {
@@ -612,6 +687,17 @@ export class RulesPane {
 		btn.onclick = () => void this.addRule();
 		this.addBtn = btn;
 
+		const line2 = box.createDiv({ cls: "ff-add-line ff-add-scope-line" });
+		const scope = new TextComponent(line2);
+		scope.setPlaceholder("作用目录（可选），如 04-已结项/");
+		scope.setValue(this.addScope);
+		scope.onChange((v) => {
+			this.addScope = v;
+			this.schedulePreview();
+		});
+		scope.inputEl.addClass("ff-add-scope");
+		this.addScopeInput = scope;
+
 		this.previewEl = box.createDiv({
 			cls: "ff-add-preview",
 			text: "输入路径或通配符，下方会显示受影响的文件和文件夹。",
@@ -622,12 +708,21 @@ export class RulesPane {
 	}
 
 	private previewTimer: number | null = null;
+	private editorPreviewTimer: number | null = null;
 
 	private schedulePreview(): void {
 		if (this.previewTimer !== null) window.clearTimeout(this.previewTimer);
 		this.previewTimer = window.setTimeout(() => {
 			this.previewTimer = null;
 			this.updatePreview();
+		}, 120);
+	}
+
+	private scheduleEditorPreview(refresh: () => void): void {
+		if (this.editorPreviewTimer !== null) window.clearTimeout(this.editorPreviewTimer);
+		this.editorPreviewTimer = window.setTimeout(() => {
+			this.editorPreviewTimer = null;
+			refresh();
 		}, 120);
 	}
 
@@ -646,6 +741,7 @@ export class RulesPane {
 			target: "both",
 			type: this.addType,
 			pattern,
+			scope: this.addScope.trim() || undefined,
 			createdAt: Date.now(),
 		};
 	}
@@ -659,67 +755,15 @@ export class RulesPane {
 			this.setPreview("输入路径或通配符，下方会显示受影响的文件和文件夹。");
 			return;
 		}
-		const draft = this.makeDraft(pattern);
-		const err = validatePattern(draft);
-		if (err) {
-			this.setPreview("✗ " + err, true);
-			return;
-		}
-
 		if (!this.previewEl) return;
-		const res = this.ff.engine.previewMatches(draft, 20);
-		this.previewEl.empty();
-		this.previewEl.removeClass("is-error");
 
-		if (res.hit === 0) {
-			this.previewEl.createDiv({
-				cls: "ff-preview-msg",
-				text: "没有匹配到任何文件或文件夹，检查一下路径或匹配方式",
-			});
-			return;
-		}
-
-		const change = this.addAction === "hide" ? res.visible : res.hit - res.visible;
-		const head = this.previewEl.createDiv({ cls: "ff-preview-head" });
-		head.createSpan({ text: `命中 ${res.hit} 项` });
-		head.createSpan({
-			cls: "ff-preview-sub",
-			text:
-				change > 0
-					? `，其中 ${change} 项会${this.addAction === "hide" ? "被隐藏" : "被显示"}`
-					: "，都已经处于该状态",
-		});
-
-		const list = this.previewEl.createDiv({ cls: "ff-preview-list" });
-		for (const it of res.items) {
-			const changed = this.addAction === "hide" ? it.visible : !it.visible;
-			const row = list.createDiv({ cls: "ff-preview-item" });
-			if (!changed) row.addClass("is-same");
-
-			const icon = row.createSpan({ cls: "ff-preview-icon" });
-			setIcon(icon, it.isFolder ? "folder" : "file-text");
-
-			const pathEl = row.createSpan({
-				cls: "ff-preview-path",
-				text: it.isFolder ? `${it.path}/` : it.path,
-			});
-			pathEl.setAttribute("title", it.path);
-
-			const state = row.createSpan({ cls: "ff-preview-state" });
-			if (changed) {
-				state.setText(this.addAction === "hide" ? "将隐藏" : "将显示");
-				state.addClass(this.addAction === "hide" ? "is-hide" : "is-show");
-			} else {
-				state.setText(this.addAction === "hide" ? "已隐藏" : "已显示");
-			}
-		}
-
-		if (res.hit > res.items.length) {
-			this.previewEl.createDiv({
-				cls: "ff-preview-more",
-				text: `共 ${res.hit} 项，这里只列前 ${res.items.length} 项`,
-			});
-		}
+		this.renderMatchPreview(
+			this.previewEl,
+			this.makeDraft(pattern),
+			20,
+			this.ff.engine.compute(),
+			"没有匹配到任何文件或文件夹，检查一下路径或匹配方式"
+		);
 	}
 
 	private async addRule(): Promise<void> {
@@ -747,7 +791,11 @@ export class RulesPane {
 		}
 
 		const dup = this.ff.settings.rules.find(
-			(r) => r.action === draft.action && r.type === draft.type && r.pattern === draft.pattern
+			(r) =>
+				r.action === draft.action &&
+				r.type === draft.type &&
+				r.pattern === draft.pattern &&
+				(r.scope ?? "") === (draft.scope ?? "")
 		);
 		if (dup) {
 			this.setPreview(`已经有同样的规则：${pattern}`, true);
@@ -760,7 +808,9 @@ export class RulesPane {
 		this.ff.settings.rules.unshift({ ...draft, id: newRuleId(), createdAt: Date.now() });
 		this.pending = null;
 		this.addPattern = "";
+		this.addScope = "";
 		this.addInput?.setValue("");
+		this.addScopeInput?.setValue("");
 		this.addBtn?.setText("添加规则");
 
 		await this.ff.saveSettings();
