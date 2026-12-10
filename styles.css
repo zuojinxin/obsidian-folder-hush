@@ -541,10 +541,12 @@ button.ff-btn-soft:hover {
 }
 
 .ff-settings .checkbox-container::after {
+	top: 2px;
+	left: 2px;
 	width: 12px;
 	height: 12px;
 	margin: 0;
-	transform: translate3d(2px, 0, 0);
+	transform: translate3d(0, 0, 0);
 }
 
 .ff-settings .checkbox-container.is-enabled::after {
